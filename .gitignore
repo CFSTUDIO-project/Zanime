@@ -1,0 +1,23 @@
+# Build output
+.gradle/
+build/
+.kotlin/
+captures/
+*.apk
+*.aab
+
+# Local configuration and secrets never belong in the repository
+local.properties
+*.keystore
+*.jks
+.env
+.env.*
+.vercel/
+
+# Editors and tools
+.idea/
+*.iml
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc

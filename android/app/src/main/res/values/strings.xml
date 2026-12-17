@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zanime</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="nav_music">Music</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_settings">Setting</string>
+
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="done">Done</string>
+    <string name="retry">Try again</string>
+    <string name="remove">Remove</string>
+    <string name="clear">Clear</string>
+    <string name="search">Search</string>
+    <string name="see_all">See all</string>
+    <string name="loading">Loading</string>
+    <string name="cover_of">Cover of %1$s</string>
+
+    <!-- Errors -->
+    <string name="network_error_title">NETWORK ERROR</string>
+    <string name="network_error_subtitle">THE INTERNET IS HAVING PROBLEMS</string>
+    <string name="server_error_title">Service unavailable</string>
+    <string name="error_title">Something went wrong</string>
+    <string name="error_offline">Zanime can\'t reach the internet. Check your Wi-Fi or mobile data.</string>
+    <string name="error_timeout">The server took too long to answer.</string>
+    <string name="error_unavailable">The service is temporarily unavailable. This is not your connection.</string>
+    <string name="error_401">Your sign-in has expired.</string>
+    <string name="error_403">This request was not allowed.</string>
+    <string name="error_404">We couldn\'t find that.</string>
+    <string name="error_429">Too many requests. Wait a minute, then try again.</string>
+    <string name="error_unexpected">Something unexpected happened.</string>
+    <string name="error_code">Error code: %1$s</string>
+    <string name="check_connection">Check connection</string>
+    <string name="status_connected">Phone is connected</string>
+    <string name="status_disconnected">Phone is not connected</string>
+
+    <!-- Sign-in -->
+    <string name="signin_title">Welcome to Zanime</string>
+    <string name="signin_body">Sign in with Google to keep your favorites and progress on every phone you use.</string>
+    <string name="signin_google">Continue with Google</string>
+    <string name="signin_waiting">Finish signing in in your browser.</string>
+    <string name="signin_private">Zanime never sees your Google password.</string>
+    <string name="signin_failed">Sign-in didn\'t finish: %1$s</string>
+    <string name="adopt_title">Add saved items to your account?</string>
+    <string name="adopt_body">This phone has %1$d saved items from before you signed in.</string>
+    <string name="adopt_yes">Add them</string>
+    <string name="adopt_no">Not now</string>
+
+    <!-- Restricted and update -->
+    <string name="restricted_title">Account restricted</string>
+    <string name="restricted_temp">Your account is restricted until %1$s.</string>
+    <string name="restricted_perm">Your account has been permanently banned.</string>
+    <string name="restricted_reason">Reason: %1$s</string>
+    <string name="restricted_appeal">Appeal on Zanime Support</string>
+    <string name="update_title">Zanime has updated its application. Please update to continue.</string>
+    <string name="update_now">Update now</string>
+    <string name="update_installed">Installed: version %1$s (build %2$d)</string>
+    <string name="update_required">Required: build %1$d or newer</string>
+
+    <!-- Home -->
+    <string name="home_tab_anime">Anime</string>
+    <string name="home_tab_comics">Manga</string>
+    <string name="search_hint">Search anime, manga, comics</string>
+    <string name="continue_watching">Continue watching</string>
+    <string name="continue_reading">Continue reading</string>
+    <string name="rail_trending">Trending now</string>
+    <string name="rail_season">This season</string>
+    <string name="rail_top">Top rated</string>
+    <string name="rail_classics">Classics you can watch</string>
+    <string name="rail_free">Free to read</string>
+    <string name="rail_manhwa">Manhwa</string>
+    <string name="rail_manhua">Manhua</string>
+    <string name="rail_genres">Browse by genre</string>
+    <string name="view_title">View</string>
+
+    <!-- Search -->
+    <string name="tab_all">All</string>
+    <string name="tab_anime">Anime</string>
+    <string name="tab_comics">Comics</string>
+    <string name="filters">Filters</string>
+    <string name="filters_apply">Show results</string>
+    <string name="filter_sort">Sort by</string>
+    <string name="sort_relevance">Best match</string>
+    <string name="sort_popularity">Popularity</string>
+    <string name="sort_trending">Trending</string>
+    <string name="sort_score">Score</string>
+    <string name="sort_newest">Newest</string>
+    <string name="filter_status">Status</string>
+    <string name="status_releasing">Releasing</string>
+    <string name="status_finished">Finished</string>
+    <string name="status_upcoming">Not yet released</string>
+    <string name="status_hiatus">On hiatus</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="filter_format">Format</string>
+    <string name="filter_country">Origin</string>
+    <string name="country_jp">Japan</string>
+    <string name="country_kr">Korea</string>
+    <string name="country_cn">China</string>
+    <string name="country_tw">Taiwan</string>
+    <string name="filter_year">Year</string>
+    <string name="filter_genres">Genres</string>
+    <string name="filter_tags">Themes</string>
+    <string name="recent_searches">Recent searches</string>
+    <string name="no_results">No results found</string>
+    <string name="no_results_body">Try another spelling or remove some filters.</string>
+    <string name="hidden_title">Hidden by Anti 18+</string>
+    <string name="hidden_count">%1$d results are hidden by your Anti 18+ setting.</string>
+    <string name="temporarily_unavailable">Temporarily unavailable</string>
+
+    <!-- Formats -->
+    <string name="format_tv">TV series</string>
+    <string name="format_tv_short">TV short</string>
+    <string name="format_movie">Movie</string>
+    <string name="format_ova">OVA</string>
+    <string name="format_ona">ONA</string>
+    <string name="format_special">Special</string>
+    <string name="format_music">Music video</string>
+    <string name="format_manga">Manga</string>
+    <string name="format_novel">Light novel</string>
+    <string name="format_one_shot">One-shot</string>
+
+    <!-- Detail -->
+    <string name="favorite">Favorite</string>
+    <string name="favorited">Favorited</string>
+    <string name="add_to_list">Add to list</string>
+    <string name="list_watching">Watching</string>
+    <string name="list_reading">Reading</string>
+    <string name="list_planned">Planned</string>
+    <string name="list_completed">Completed</string>
+    <string name="list_on_hold">On hold</string>
+    <string name="list_remove">Remove from list</string>
+    <string name="progress_episodes">Episodes watched</string>
+    <string name="progress_chapters">Chapters read</string>
+    <string name="increase">One more</string>
+    <string name="decrease">One less</string>
+    <string name="fact_format">Format</string>
+    <string name="fact_year">Year</string>
+    <string name="fact_status">Status</string>
+    <string name="fact_episodes">Episodes</string>
+    <string name="fact_chapters">Chapters</string>
+    <string name="fact_volumes">Volumes</string>
+    <string name="fact_duration">Episode length</string>
+    <string name="fact_studio">Studio</string>
+    <string name="fact_score">Score</string>
+    <string name="fact_age">Age rating</string>
+    <string name="fact_origin">Origin</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="score_source">%1$d%% on AniList</string>
+    <string name="score_short">%1$d%%</string>
+    <string name="age_not_provided">Not provided by the source</string>
+    <string name="age_adult">Adult</string>
+    <string name="next_episode">Episode %1$d airs %2$s</string>
+    <string name="genres">Genres</string>
+    <string name="synopsis">Synopsis</string>
+    <string name="read_more">Read more</string>
+    <string name="read_less">Show less</string>
+    <string name="no_synopsis">No synopsis yet.</string>
+    <string name="episodes">Episodes</string>
+    <string name="watch_on">Watch on %1$s</string>
+    <string name="where_to_watch">Where to watch</string>
+    <string name="where_to_read">Where to read</string>
+    <string name="content_unavailable">Content unavailable</string>
+    <string name="unavailable_anime">Zanime has no licensed stream for this title. These official services list it:</string>
+    <string name="unavailable_comic">Zanime has no licensed pages for this title. Read it from official sources:</string>
+    <string name="no_official_links">No official links are listed for this title yet.</string>
+    <string name="soundtrack">Find the soundtrack on Spotify</string>
+    <string name="recommendations">You might also like</string>
+    <string name="data_from">Title data from AniList</string>
+    <string name="alternate_names">Also known as</string>
+    <string name="report">Report this page</string>
+    <string name="report_title">Report content</string>
+    <string name="report_wrong">Wrong information</string>
+    <string name="report_rating">Age rating problem</string>
+    <string name="report_copyright">Copyright concern</string>
+    <string name="report_other">Something else</string>
+    <string name="report_details_hint">What\'s wrong? (optional)</string>
+    <string name="report_send">Send report</string>
+    <string name="report_sent">Report sent. Thank you.</string>
+    <string name="report_failed">The report was not sent: %1$s</string>
+    <string name="report_unavailable">Reporting from the app needs you to be signed in. You can also report on Zanime Support.</string>
+    <string name="open_support">Open Zanime Support</string>
+    <string name="blocked_body">This title is not shown with your current settings.</string>
+    <string name="blocked_adult">Zanime does not show adult titles.</string>
+
+    <!-- Reader -->
+    <string name="comics_title">Free to read</string>
+    <string name="comics_intro">Pepper&amp;Carrot is a webcomic by David Revoy, shared under the CC BY 4.0 licence.</string>
+    <string name="episode_number">Episode %1$d</string>
+    <string name="page_count">%1$d pages</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="auto_scroll">Auto-scroll</string>
+    <string name="scroll_start">Start</string>
+    <string name="scroll_pause">Pause</string>
+    <string name="scroll_resume">Resume</string>
+    <string name="scroll_stop">Stop</string>
+    <string name="speed">Speed</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Fit width</string>
+    <string name="language">Language</string>
+    <string name="next_episode_button">Next episode</string>
+    <string name="caught_up">You\'re all caught up.</string>
+    <string name="attribution">Pepper&amp;Carrot by David Revoy, CC BY 4.0</string>
+    <string name="page_failed">This page didn\'t load. Tap to try again.</string>
+
+    <!-- Classics and player -->
+    <string name="classics_intro">Early Japanese animation that is now in the public domain, from Wikimedia Commons.</string>
+    <string name="directed_by">Directed by %1$s</string>
+    <string name="quality">Quality</string>
+    <string name="quality_p">%1$dp</string>
+    <string name="public_domain">Public domain</string>
+    <string name="view_source">View on Wikimedia Commons</string>
+    <string name="video_failed">The video didn\'t play. Check your connection and try again.</string>
+    <string name="fullscreen">Full screen</string>
+    <string name="exit_fullscreen">Exit full screen</string>
+    <string name="resume_at">Resume at %1$s</string>
+
+    <!-- History -->
+    <string name="history_title">Riwayat</string>
+    <string name="filter_history">History</string>
+    <string name="clear_history">Clear history</string>
+    <string name="clear_history_body">This removes your viewing history from this account.</string>
+    <string name="history_empty">Nothing here yet</string>
+    <string name="history_empty_body">Titles you watch, read or add to your list show up here.</string>
+    <string name="browse">Browse titles</string>
+    <string name="progress_episode">Episode %1$d</string>
+    <string name="progress_chapter">Chapter %1$d</string>
+    <string name="progress_of">%1$d of %2$d</string>
+    <string name="progress_at">At %1$s</string>
+    <string name="opened">Opened</string>
+
+    <!-- Music -->
+    <string name="music_title">Music</string>
+    <string name="music_body">Zanime doesn\'t play music itself. Tap a title to look for its soundtrack in Spotify.</string>
+    <string name="music_yours">From your favorites and list</string>
+    <string name="music_trending">Trending anime soundtracks</string>
+    <string name="open_spotify">Open in Spotify</string>
+
+    <!-- Profile -->
+    <string name="edit_profile">Edit profile</string>
+    <string name="developer_badge">Developer</string>
+    <string name="guest">Guest</string>
+    <string name="count_favorites">Favorites</string>
+    <string name="count_list">In your list</string>
+    <string name="count_completed">Completed</string>
+    <string name="favorite_anime">Favorite anime</string>
+    <string name="favorite_comics">Favorite manga and comics</string>
+    <string name="no_favorites">No favorites yet. Tap the heart on a title to keep it here.</string>
+    <string name="display_name">Display name</string>
+    <string name="username">Username</string>
+    <string name="bio">Bio</string>
+    <string name="username_help">3 to 20 characters: a to z, 0 to 9 and underscore.</string>
+    <string name="username_invalid">Use 3 to 20 characters: a to z, 0 to 9 and underscore.</string>
+    <string name="username_taken">That username is taken.</string>
+    <string name="profile_saved">Profile saved</string>
+    <string name="profile_save_failed">Not saved: %1$s</string>
+    <string name="profile_local_note">Sign-in isn\'t set up in this build, so your profile stays on this phone.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Setting</string>
+    <string name="section_account">Account</string>
+    <string name="signed_in_google">Signed in with Google</string>
+    <string name="account_local">Sign-in is not set up in this build. Everything is saved on this phone.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_confirm_title">Sign out?</string>
+    <string name="sign_out_confirm_body">Your saved items stay in your account.</string>
+    <string name="sign_out_others">Sign out on other devices</string>
+    <string name="sign_out_others_done">Other devices were signed out.</string>
+    <string name="section_safety">Content safety</string>
+    <string name="anti18">Anti 18+</string>
+    <string name="anti18_body">Hides unrated, ecchi and explicit titles. Adult titles are always hidden.</string>
+    <string name="anti18_off_title">Turn off Anti 18+?</string>
+    <string name="anti18_off_body">Ecchi and unrated titles may appear. Adult titles stay hidden.</string>
+    <string name="turn_off">Turn off</string>
+    <string name="section_display">Display</string>
+    <string name="title_language">Title language</string>
+    <string name="title_romaji">Romaji</string>
+    <string name="title_english">English</string>
+    <string name="title_native">Original</string>
+    <string name="reduce_motion">Reduce motion</string>
+    <string name="show_intro">Play intro animation</string>
+    <string name="section_data">Data</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_idle">Not synced yet</string>
+    <string name="sync_running">Syncing…</string>
+    <string name="sync_done">Synced %1$s</string>
+    <string name="sync_failed">Sync failed: %1$s</string>
+    <string name="clear_searches">Clear search history</string>
+    <string name="searches_cleared">Search history cleared.</string>
+    <string name="clear_cache">Clear image cache</string>
+    <string name="cache_cleared">Image cache cleared.</string>
+    <string name="section_about">About</string>
+    <string name="version">Version %1$s (build %2$d)</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="up_to_date">You have the latest version.</string>
+    <string name="update_available">Version %1$s is available.</string>
+    <string name="update_check_failed">Couldn\'t check for updates.</string>
+    <string name="support">Zanime Support</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="terms">Terms of use</string>
+    <string name="guidelines">Community guidelines</string>
+    <string name="content_sources">Content sources and licences</string>
+    <string name="sources_body">Title data and artwork: AniList. Webcomic: Pepper&amp;Carrot by David Revoy (CC BY 4.0). Films: public domain, via Wikimedia Commons. Fonts: DM Sans and Anton (SIL Open Font License).</string>
+    <string name="open_link_failed">No app can open this link.</string>
+</resources>

@@ -1,0 +1,15 @@
+query Detail($id: Int) {
+  Media(id: $id) {
+    ...card
+    synonyms
+    duration
+    volumes
+    season
+    siteUrl
+    studios(isMain: true) { nodes { name } }
+    nextAiringEpisode { episode airingAt }
+    externalLinks { site url type language isDisabled }
+    streamingEpisodes { title thumbnail url site }
+    recommendations(perPage: 14, sort: RATING_DESC) { nodes { mediaRecommendation { ...card } } }
+  }
+}

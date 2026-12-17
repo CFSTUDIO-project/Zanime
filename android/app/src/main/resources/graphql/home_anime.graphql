@@ -1,0 +1,5 @@
+query HomeAnime($season: MediaSeason, $year: Int) {
+  trending: Page(perPage: 24) { media(type: ANIME, sort: TRENDING_DESC, isAdult: false) { ...card } }
+  seasonal: Page(perPage: 24) { media(type: ANIME, season: $season, seasonYear: $year, sort: POPULARITY_DESC, isAdult: false) { ...card } }
+  top: Page(perPage: 15) { media(type: ANIME, sort: SCORE_DESC, isAdult: false) { ...card } }
+}

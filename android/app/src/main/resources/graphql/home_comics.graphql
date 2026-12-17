@@ -1,0 +1,6 @@
+query HomeComics {
+  trending: Page(perPage: 24) { media(type: MANGA, sort: TRENDING_DESC, isAdult: false) { ...card } }
+  manhwa: Page(perPage: 20) { media(type: MANGA, countryOfOrigin: "KR", sort: TRENDING_DESC, isAdult: false) { ...card } }
+  manhua: Page(perPage: 20) { media(type: MANGA, countryOfOrigin: "CN", sort: TRENDING_DESC, isAdult: false) { ...card } }
+  top: Page(perPage: 15) { media(type: MANGA, sort: SCORE_DESC, isAdult: false) { ...card } }
+}

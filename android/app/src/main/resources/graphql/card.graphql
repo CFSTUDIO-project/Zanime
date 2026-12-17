@@ -1,0 +1,19 @@
+fragment card on Media {
+  id
+  type
+  format
+  status
+  episodes
+  chapters
+  averageScore
+  isAdult
+  countryOfOrigin
+  seasonYear
+  startDate { year }
+  title { romaji english native }
+  coverImage { extraLarge large color }
+  bannerImage
+  genres
+  tags { name isAdult rank }
+  description(asHtml: false)
+}

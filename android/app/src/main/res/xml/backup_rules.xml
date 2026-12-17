@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Session tokens are encrypted with a key that cannot leave this phone, so they are not backed up. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="secure.xml" />
+    <exclude domain="sharedpref" path="update.xml" />
+</full-backup-content>

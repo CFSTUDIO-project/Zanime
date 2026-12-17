@@ -1,0 +1,6 @@
+query Search($search: String, $type: MediaType, $page: Int, $sort: [MediaSort], $genres: [String], $tags: [String], $status: MediaStatus, $format: MediaFormat, $country: CountryCode, $startAfter: FuzzyDateInt, $startBefore: FuzzyDateInt) {
+  Page(page: $page, perPage: 30) {
+    pageInfo { currentPage hasNextPage }
+    media(search: $search, type: $type, sort: $sort, genre_in: $genres, tag_in: $tags, status: $status, format: $format, countryOfOrigin: $country, startDate_greater: $startAfter, startDate_lesser: $startBefore, isAdult: false) { ...card }
+  }
+}
