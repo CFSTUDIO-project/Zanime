@@ -16,7 +16,13 @@ val keystorePath = setting("ZANIME_KEYSTORE_FILE")
 
 android {
     namespace = "app.zanime"
-    compileSdk = 37
+    // Compose 1.13 needs the Android 37.1 APIs at compile time. This only raises what the
+    // code is compiled against. targetSdk and minSdk below decide how the app behaves.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "app.zanime"
