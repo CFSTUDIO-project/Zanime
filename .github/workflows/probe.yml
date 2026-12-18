@@ -1,0 +1,16 @@
+name: Probe sources
+
+# Run by hand. Prints what the public sources behind in-app playback really answer.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 tools/probe_sources.py
