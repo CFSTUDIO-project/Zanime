@@ -180,8 +180,9 @@ private fun Reader(comic: ComicEpisode, next: ComicEpisode?, nav: ZNav) {
                 .pointerInput(Unit) { detectTapGestures { bars = !bars } }
                 .pointerInput(Unit) { detectPinch { zoom = (zoom * it).coerceIn(1f, 3f) } },
         ) {
+            val contentWidth = maxWidth * zoom
             Box(Modifier.horizontalScroll(rememberScrollState(), enabled = zoom > 1f)) {
-                LazyColumn(Modifier.width(maxWidth * zoom).fillMaxHeight(), state = list) {
+                LazyColumn(Modifier.width(contentWidth).fillMaxHeight(), state = list) {
                     items(comic.pageCount) { index -> ComicPage(comic.pageUrl(language, index), index, comic.pages) }
                     item { EndOfEpisode(next, nav) { context.openLink(PepperCarrot.LICENSE_URL) } }
                 }
