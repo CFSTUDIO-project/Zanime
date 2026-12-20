@@ -54,6 +54,7 @@ import app.zanime.ui.dateTime
 import app.zanime.ui.errorMessage
 import app.zanime.ui.openLink
 import app.zanime.ui.theme.ZColors
+import app.zanime.ui.update.UpdatePanel
 import java.time.OffsetDateTime
 
 /** A centred column that stays readable on small screens and tablets. */
@@ -236,7 +237,6 @@ fun RestrictedScreen(status: AccountStatus, onSignOut: () -> Unit) {
 
 @Composable
 fun UpdateRequiredScreen(policy: UpdatePolicy) {
-    val context = LocalContext.current
     GateColumn {
         Image(painterResource(R.drawable.brand_mark), contentDescription = "Zanime", modifier = Modifier.size(96.dp))
         Spacer(Modifier.height(28.dp))
@@ -253,11 +253,6 @@ fun UpdateRequiredScreen(policy: UpdatePolicy) {
             color = ZColors.Muted,
         )
         Spacer(Modifier.height(28.dp))
-        ZButton(
-            stringResource(R.string.update_now),
-            { context.openLink(policy.downloadUrl) },
-            icon = R.drawable.ic_external,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        UpdatePanel(policy)
     }
 }

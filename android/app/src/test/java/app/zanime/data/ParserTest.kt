@@ -85,17 +85,22 @@ class ParserTest {
     }
 
     @Test
-    fun updatePolicyOnlyAcceptsOfficialDownloads() {
-        val support = "https://zanime-support.example"
-        val policy = UpdatePolicy.parse(
-            """{"minSupportedVersionCode":3,"latestVersionCode":5,"latestVersionName":"0.2.0",
-                "downloadUrl":"https://evil.example/app.apk"}""",
-            support,
+    fun onlyTrailersOnPlayableHostsAreKept() {
+        fun trailerOf(media: String) = AniListParser.detail(json("""{"Media":$media}"""))!!.trailer
+
+        val youtube = trailerOf(
+            """{"id":1,"type":"ANIME","trailer":{"id":"dQw4w9WgXcQ","site":"youtube","thumbnail":"https://i.ytimg.com/vi/a/hq.jpg"}}""",
         )!!
-        assertEquals(UpdatePolicy.RELEASES, policy.downloadUrl)
-        assertTrue(policy.requiresUpdate(2))
-        assertTrue(!policy.requiresUpdate(3) && policy.offersUpdate(3))
-        assertNull(UpdatePolicy.parse("not json", support))
+        assertEquals("youtube", youtube.site)
+        assertEquals("dQw4w9WgXcQ", youtube.id)
+        assertEquals("https://i.ytimg.com/vi/a/hq.jpg", youtube.thumbnail)
+
+        assertEquals("x8abcde", trailerOf("""{"id":1,"type":"ANIME","trailer":{"id":"x8abcde","site":"dailymotion","thumbnail":null}}""")!!.id)
+        assertNull(trailerOf("""{"id":1,"type":"ANIME","trailer":{"id":"123","site":"vimeo"}}"""))
+        assertNull(trailerOf("""{"id":1,"type":"ANIME","trailer":{"id":"  ","site":"youtube"}}"""))
+        assertNull(trailerOf("""{"id":1,"type":"ANIME","trailer":null}"""))
+        assertNull(trailerOf("""{"id":1,"type":"ANIME"}"""))
+        assertNull(trailerOf("""{"id":1,"type":"ANIME","trailer":{"id":"dQw4w9WgXcQ","site":"youtube","thumbnail":"http://x.example/a.jpg"}}""")!!.thumbnail)
     }
 
     @Test

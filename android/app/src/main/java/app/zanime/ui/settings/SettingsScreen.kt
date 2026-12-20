@@ -40,9 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.zanime.BuildConfig
 import app.zanime.R
+import app.zanime.core.AppError
 import app.zanime.core.toAppError
 import app.zanime.data.Bucket
 import app.zanime.data.SyncState
+import app.zanime.data.UpdateCheck
+import app.zanime.data.UpdatePolicy
 import app.zanime.model.TitlePref
 import app.zanime.ui.LocalGraph
 import app.zanime.ui.LocalSettings
@@ -55,9 +58,11 @@ import app.zanime.ui.dateTime
 import app.zanime.ui.errorMessage
 import app.zanime.ui.errorMessageRes
 import app.zanime.ui.history.ClearHistoryDialog
-import app.zanime.ui.openLink
+import app.zanime.ui.nav.ZNav
 import app.zanime.ui.theme.ZColors
 import app.zanime.ui.toast
+import app.zanime.ui.update.UpdatePanel
+import app.zanime.ui.web.clearWebData
 import coil3.SingletonImageLoader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -66,8 +71,17 @@ import kotlinx.coroutines.withContext
 
 private enum class Confirm { NONE, SIGN_OUT, ANTI_18_OFF, CLEAR_HISTORY }
 
+private sealed interface UpdateStatus {
+    data object Idle : UpdateStatus
+    data object Checking : UpdateStatus
+    data object Current : UpdateStatus
+    data object NoRelease : UpdateStatus
+    data class Available(val policy: UpdatePolicy) : UpdateStatus
+    data class Failed(val error: AppError) : UpdateStatus
+}
+
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(nav: ZNav) {
     val graph = LocalGraph.current
     val context = LocalContext.current
     val settings = LocalSettings.current
@@ -75,20 +89,20 @@ fun SettingsScreen() {
     val session by graph.auth.session.collectAsStateWithLifecycle()
     val sync by graph.sync.status.collectAsStateWithLifecycle()
     var confirm by rememberSaveable { mutableStateOf(Confirm.NONE) }
-    var checking by remember { mutableStateOf(false) }
+    var update by remember { mutableStateOf<UpdateStatus>(UpdateStatus.Idle) }
 
     fun checkForUpdates() {
-        checking = true
+        update = UpdateStatus.Checking
         scope.launch {
-            val policy = graph.updates.fetch()
-            checking = false
-            when {
-                policy == null -> context.toast(context.getString(R.string.update_check_failed))
-                policy.offersUpdate(BuildConfig.VERSION_CODE) -> {
-                    context.toast(context.getString(R.string.update_available, policy.latestVersionName))
-                    context.openLink(policy.downloadUrl)
-                }
-                else -> context.toast(context.getString(R.string.up_to_date))
+            update = when (val result = graph.updates.check()) {
+                is UpdateCheck.Found ->
+                    if (result.policy.offersUpdate(BuildConfig.VERSION_CODE)) {
+                        UpdateStatus.Available(result.policy)
+                    } else {
+                        UpdateStatus.Current
+                    }
+                UpdateCheck.NoRelease -> UpdateStatus.NoRelease
+                is UpdateCheck.Failed -> UpdateStatus.Failed(result.error)
             }
         }
     }
@@ -178,19 +192,33 @@ fun SettingsScreen() {
                 }
                 Action(stringResource(R.string.clear_history), R.drawable.ic_history) { confirm = Confirm.CLEAR_HISTORY }
                 Action(stringResource(R.string.clear_cache), R.drawable.ic_trash, onClick = ::clearImageCache)
+                Action(stringResource(R.string.clear_web), R.drawable.ic_globe, detail = stringResource(R.string.clear_web_body)) {
+                    clearWebData(context)
+                    context.toast(context.getString(R.string.web_cleared))
+                }
             }
 
             SectionTitle(stringResource(R.string.section_about))
             Group {
                 Info(stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), null)
-                val checkingLabel = if (checking) stringResource(R.string.loading) else null
-                Action(stringResource(R.string.check_updates), R.drawable.ic_refresh, detail = checkingLabel) {
-                    if (!checking) checkForUpdates()
+                val updateDetail = when (val status = update) {
+                    UpdateStatus.Idle -> null
+                    UpdateStatus.Checking -> stringResource(R.string.loading)
+                    UpdateStatus.Current -> stringResource(R.string.up_to_date)
+                    UpdateStatus.NoRelease -> stringResource(R.string.update_none_yet)
+                    is UpdateStatus.Available -> stringResource(R.string.update_available, status.policy.latestVersionName)
+                    is UpdateStatus.Failed -> stringResource(R.string.update_check_failed)
                 }
-                Link(stringResource(R.string.support), "${BuildConfig.SUPPORT_URL}/")
-                Link(stringResource(R.string.privacy_policy), "${BuildConfig.SUPPORT_URL}/privacy")
-                Link(stringResource(R.string.terms), "${BuildConfig.SUPPORT_URL}/terms")
-                Link(stringResource(R.string.guidelines), "${BuildConfig.SUPPORT_URL}/guidelines")
+                Action(stringResource(R.string.check_updates), R.drawable.ic_refresh, detail = updateDetail) {
+                    if (update != UpdateStatus.Checking) checkForUpdates()
+                }
+                (update as? UpdateStatus.Available)?.let { available ->
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { UpdatePanel(available.policy) }
+                }
+                Link(stringResource(R.string.support), "${BuildConfig.SUPPORT_URL}/", nav)
+                Link(stringResource(R.string.privacy_policy), "${BuildConfig.SUPPORT_URL}/privacy", nav)
+                Link(stringResource(R.string.terms), "${BuildConfig.SUPPORT_URL}/terms", nav)
+                Link(stringResource(R.string.guidelines), "${BuildConfig.SUPPORT_URL}/guidelines", nav)
                 Info(stringResource(R.string.content_sources), stringResource(R.string.sources_body))
             }
         }
@@ -259,10 +287,10 @@ private fun Action(title: String, icon: Int, detail: String? = null, onClick: ()
     }
 }
 
+/** Opens a page inside Zanime's own browser window. */
 @Composable
-private fun Link(title: String, url: String) {
-    val context = LocalContext.current
-    Action(title, R.drawable.ic_external) { context.openLink(url) }
+private fun Link(title: String, url: String, nav: ZNav) {
+    Action(title, R.drawable.ic_globe) { nav.web(url, title) }
 }
 
 @Composable

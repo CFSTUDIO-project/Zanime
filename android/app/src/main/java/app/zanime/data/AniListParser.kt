@@ -18,6 +18,7 @@ import app.zanime.model.MediaPage
 import app.zanime.model.OfficialEpisode
 import app.zanime.model.Tag
 import app.zanime.model.Title
+import app.zanime.model.Trailer
 import kotlinx.serialization.json.JsonObject
 
 /** Turns AniList response objects into app models. Pure functions, unit tested. */
@@ -105,6 +106,16 @@ object AniListParser {
                 .mapNotNull(::media)
                 .distinctBy { it.id },
             siteUrl = json.str("siteUrl"),
+            trailer = trailer(json.obj("trailer")),
         )
+    }
+
+    /** Only trailers on hosts whose own player Zanime can show; anything else is left out. */
+    private fun trailer(json: JsonObject?): Trailer? {
+        if (json == null) return null
+        val site = json.str("site")?.lowercase() ?: return null
+        val id = json.str("id")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        if (site != "youtube" && site != "dailymotion") return null
+        return Trailer(site, id, json.str("thumbnail")?.takeIf { it.startsWith("https://") })
     }
 }

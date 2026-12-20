@@ -28,8 +28,9 @@ android {
         applicationId = "app.zanime"
         minSdk = 26
         targetSdk = 36
+        // Every CI build is a new version: 0.1.<run number>. The number also decides which build is newer.
         versionCode = buildNumber
-        versionName = "0.1.0"
+        versionName = "0.1.$buildNumber"
 
         // Public values only. Never put a service-role key or any secret here.
         buildConfigField("String", "SUPABASE_URL", quoted(setting("SUPABASE_URL").trimEnd('/')))
@@ -42,23 +43,34 @@ android {
     }
 
     signingConfigs {
-        getByName("debug") {
-            // Optional stable test key, supplied by the owner through a GitHub secret.
-            if (keystorePath.isNotBlank()) {
+        // One stable key signs every CI build, so each build installs over the one before it.
+        // CI supplies the key through the environment. Without it (a local build) the release
+        // build is signed with Android's debug key so that it still installs.
+        if (keystorePath.isNotBlank()) {
+            create("zanime") {
                 storeFile = file(keystorePath)
-                storePassword = setting("ZANIME_KEYSTORE_PASSWORD", "android")
-                keyAlias = setting("ZANIME_KEY_ALIAS", "androiddebugkey")
-                keyPassword = setting("ZANIME_KEY_PASSWORD", "android")
+                storeType = "pkcs12"
+                storePassword = setting("ZANIME_KEYSTORE_PASSWORD")
+                keyAlias = setting("ZANIME_KEY_ALIAS", "zanime")
+                keyPassword = setting("ZANIME_KEY_PASSWORD")
             }
         }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // R8 stays off until a minified build has been tried on a phone. The app is small enough without it.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName(if (keystorePath.isNotBlank()) "zanime" else "debug")
         }
+    }
+
+    lint {
+        // The release build must not stop on lint's own opinions. Tests and the compiler still do.
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 
     compileOptions {

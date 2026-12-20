@@ -30,6 +30,8 @@ import app.zanime.ui.components.Spinner
 import app.zanime.ui.components.ZButton
 import app.zanime.ui.intro.IntroScreen
 import app.zanime.ui.nav.MainApp
+import app.zanime.ui.update.UpdateDialog
+import app.zanime.ui.update.WhatsNewDialog
 import app.zanime.ui.theme.ZColors
 
 @Composable
@@ -39,6 +41,9 @@ fun RootScreen(root: RootViewModel) {
     val boot by root.boot.collectAsStateWithLifecycle()
     val linkedTitle by root.pendingTitle.collectAsStateWithLifecycle()
     val adoptCount by root.adoptOffer.collectAsStateWithLifecycle()
+    val linkedMusic by root.pendingMusic.collectAsStateWithLifecycle()
+    val updateOffer by root.updateOffer.collectAsStateWithLifecycle()
+    val whatsNew by root.whatsNew.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val animationsOff = remember {
@@ -61,7 +66,7 @@ fun RootScreen(root: RootViewModel) {
                     is BootState.SignIn -> SignInScreen(state, root::signInUrl)
                     is BootState.Restricted -> RestrictedScreen(state.status, root::signOut)
                     is BootState.UpdateRequired -> UpdateRequiredScreen(state.policy)
-                    BootState.Ready -> MainApp(linkedTitle, root::linkConsumed)
+                    BootState.Ready -> MainApp(linkedTitle, root::linkConsumed, linkedMusic, root::musicConsumed)
                 }
             }
 
@@ -75,6 +80,16 @@ fun RootScreen(root: RootViewModel) {
                     },
                 )
             }
+        }
+
+        // One pop-up at a time: the library question first, then a newer build, then what changed in this one.
+        val offered = updateOffer
+        val note = whatsNew
+        val calm = introDone && boot == BootState.Ready && adoptCount == 0
+        if (calm && offered != null) {
+            UpdateDialog(offered, onLater = root::updateLater)
+        } else if (calm && note != null) {
+            WhatsNewDialog(note, onClose = root::whatsNewSeen)
         }
 
         if (introDone && boot == BootState.Ready && adoptCount > 0) {

@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,7 +39,6 @@ import app.zanime.ui.components.TopBar
 import app.zanime.ui.components.ZButton
 import app.zanime.ui.components.pressable
 import app.zanime.ui.nav.ZNav
-import app.zanime.ui.openLink
 import app.zanime.ui.progressLabel
 import app.zanime.ui.theme.ZColors
 
@@ -48,7 +46,6 @@ import app.zanime.ui.theme.ZColors
 @Composable
 fun ComicsScreen(nav: ZNav) {
     val graph = LocalGraph.current
-    val context = LocalContext.current
     val vm = viewModel { ComicsViewModel(graph) }
     val state by vm.episodes.collectAsStateWithLifecycle()
     val items by graph.library.items.collectAsStateWithLifecycle()
@@ -75,7 +72,7 @@ fun ComicsScreen(nav: ZNav) {
                 item {
                     ZButton(
                         stringResource(R.string.attribution),
-                        { context.openLink(PepperCarrot.HOME) },
+                        { nav.web(PepperCarrot.HOME, "Pepper&Carrot") },
                         kind = ButtonKind.Quiet,
                         modifier = Modifier.fillMaxWidth().padding(20.dp),
                     )

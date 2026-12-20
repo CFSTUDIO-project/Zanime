@@ -1,0 +1,35 @@
+name: Keep signing key
+
+# GitHub deletes cache entries that nobody has used for seven days. The key that signs every
+# Zanime build lives in such an entry, so this job uses it twice a week. If the entry were lost,
+# the next build would get a new key and Android would refuse to install it over the old one.
+on:
+  schedule:
+    - cron: "23 4 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  touch:
+    name: Use the cached key
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Restore the signing key
+        id: key
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.zanime-signing
+          key: zanime-signing-v1
+
+      - name: Report
+        env:
+          HIT: ${{ steps.key.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = "true" ]; then
+            echo "The signing key is in the cache."
+          else
+            echo "::warning title=No signing key in the cache::The next build will make a new key, and phones with an older build will need a one-time reinstall."
+          fi

@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         // A recreated activity has already handled the link that started it.
-        if (savedInstanceState == null) root.handleLink(intent?.data)
+        if (savedInstanceState == null) handle(intent)
         setContent {
             ZanimeTheme {
                 CompositionLocalProvider(LocalGraph provides graph) {
@@ -43,7 +43,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    /** A zanime:// link, or text shared to Zanime from another app (a Spotify link, for one). */
+    private fun handle(intent: Intent?) {
+        if (intent == null) return
         root.handleLink(intent.data)
+        if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
+            root.handleShare(intent.getStringExtra(Intent.EXTRA_TEXT))
+        }
     }
 
     override fun onResume() {

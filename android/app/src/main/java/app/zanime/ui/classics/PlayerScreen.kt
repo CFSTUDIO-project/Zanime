@@ -2,9 +2,7 @@
 
 package app.zanime.ui.classics
 
-import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,9 +35,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +56,7 @@ import app.zanime.ui.Load
 import app.zanime.ui.LocalGraph
 import app.zanime.ui.components.ButtonKind
 import app.zanime.ui.components.ErrorPanel
+import app.zanime.ui.components.Fullscreen
 import app.zanime.ui.components.MessagePanel
 import app.zanime.ui.components.MetaLine
 import app.zanime.ui.components.Spinner
@@ -69,7 +65,6 @@ import app.zanime.ui.components.ZButton
 import app.zanime.ui.components.ZChip
 import app.zanime.ui.components.ZIconButton
 import app.zanime.ui.nav.ZNav
-import app.zanime.ui.openLink
 import app.zanime.ui.theme.SmallSlant
 import app.zanime.ui.theme.ZColors
 import kotlinx.coroutines.delay
@@ -214,7 +209,7 @@ private fun Watch(classic: Classic, nav: ZNav) {
             )
         }
         if (!fullscreen) {
-            Details(classic, url) { picked ->
+            Details(classic, url, nav) { picked ->
                 savePosition()
                 url = picked
             }
@@ -223,8 +218,7 @@ private fun Watch(classic: Classic, nav: ZNav) {
 }
 
 @Composable
-private fun Details(classic: Classic, url: String, onPick: (String) -> Unit) {
-    val context = LocalContext.current
+private fun Details(classic: Classic, url: String, nav: ZNav, onPick: (String) -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {
         Text(classic.title, style = MaterialTheme.typography.headlineSmall)
         if (classic.originalTitle.isNotBlank()) {
@@ -246,30 +240,9 @@ private fun Details(classic: Classic, url: String, onPick: (String) -> Unit) {
         Spacer(Modifier.height(16.dp))
         ZButton(
             stringResource(R.string.view_source),
-            { context.openLink(classic.pageUrl) },
-            icon = R.drawable.ic_external,
+            { nav.web(classic.pageUrl, classic.title) },
+            icon = R.drawable.ic_globe,
             kind = ButtonKind.Secondary,
         )
-    }
-}
-
-/** Landscape with the system bars out of the way while full screen is on. */
-@Composable
-private fun Fullscreen(on: Boolean) {
-    val activity = LocalActivity.current ?: return
-    DisposableEffect(on) {
-        val window = activity.window
-        val bars = WindowCompat.getInsetsController(window, window.decorView)
-        if (on) {
-            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            bars.hide(WindowInsetsCompat.Type.systemBars())
-        }
-        onDispose {
-            if (on) {
-                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                bars.show(WindowInsetsCompat.Type.systemBars())
-            }
-        }
     }
 }

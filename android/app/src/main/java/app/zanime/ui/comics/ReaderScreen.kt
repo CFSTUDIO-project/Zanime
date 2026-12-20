@@ -55,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -84,7 +83,6 @@ import app.zanime.ui.components.TopBar
 import app.zanime.ui.components.ZButton
 import app.zanime.ui.components.ZIconButton
 import app.zanime.ui.nav.ZNav
-import app.zanime.ui.openLink
 import app.zanime.ui.theme.ZColors
 import coil3.compose.AsyncImage
 import java.util.Locale
@@ -124,7 +122,6 @@ fun ReaderScreen(nav: ZNav, episode: Int) {
 private fun Reader(comic: ComicEpisode, next: ComicEpisode?, nav: ZNav) {
     val graph = LocalGraph.current
     val settings = LocalSettings.current
-    val context = LocalContext.current
     val language = comic.language(settings.comicLanguage)
     val start = remember(comic.key) {
         val saved = graph.library.find(Bucket.HISTORY, comic.key)?.progress ?: 0
@@ -184,7 +181,7 @@ private fun Reader(comic: ComicEpisode, next: ComicEpisode?, nav: ZNav) {
             Box(Modifier.horizontalScroll(rememberScrollState(), enabled = zoom > 1f)) {
                 LazyColumn(Modifier.width(contentWidth).fillMaxHeight(), state = list) {
                     items(comic.pageCount) { index -> ComicPage(comic.pageUrl(language, index), index, comic.pages) }
-                    item { EndOfEpisode(next, nav) { context.openLink(PepperCarrot.LICENSE_URL) } }
+                    item { EndOfEpisode(next, nav) { nav.web(PepperCarrot.LICENSE_URL, "CC BY 4.0") } }
                 }
             }
         }

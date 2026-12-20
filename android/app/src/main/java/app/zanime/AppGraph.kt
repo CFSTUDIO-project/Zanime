@@ -11,8 +11,11 @@ import app.zanime.data.FreeContentRepository
 import app.zanime.data.LibraryStore
 import app.zanime.data.SecureStore
 import app.zanime.data.SettingsStore
+import app.zanime.data.SpotifyStore
 import app.zanime.data.SyncManager
 import app.zanime.data.UpdateChecker
+import app.zanime.data.UpdateInstaller
+import app.zanime.data.WhatsNew
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +37,10 @@ class AppGraph(app: Application) {
     val cloud = CloudRepository(http, auth, BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY)
     val catalog = CatalogRepository(AniListApi(http))
     val free = FreeContentRepository(http)
-    val updates = UpdateChecker(app, http, BuildConfig.SUPPORT_URL)
+    val updates = UpdateChecker(app, http)
+    val installer = UpdateInstaller(app, http, scope)
+    val music = SpotifyStore(app, http)
+    val whatsNew = WhatsNew(app)
     val sync = SyncManager(auth, cloud, library, scope)
 
     init {

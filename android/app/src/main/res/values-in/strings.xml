@@ -158,8 +158,8 @@
     <string name="where_to_watch">Tempat menonton</string>
     <string name="where_to_read">Tempat membaca</string>
     <string name="content_unavailable">Konten tidak tersedia</string>
-    <string name="unavailable_anime">Zanime tidak punya stream berlisensi untuk judul ini. Layanan resmi berikut mencantumkannya:</string>
-    <string name="unavailable_comic">Zanime tidak punya halaman berlisensi untuk judul ini. Baca dari sumber resmi:</string>
+    <string name="unavailable_anime">Zanime tidak punya stream sendiri untuk judul ini. Layanan resmi berikut mencantumkannya. Halamannya dibuka di dalam Zanime, dan sebagian mungkin meminta kamu masuk atau berlangganan:</string>
+    <string name="unavailable_comic">Zanime tidak punya halaman sendiri untuk judul ini. Baca dari sumber resmi berikut, dibuka di dalam Zanime. Sebagian mungkin meminta kamu masuk atau membayar:</string>
     <string name="no_official_links">Belum ada tautan resmi untuk judul ini.</string>
     <string name="soundtrack">Cari soundtrack di Spotify</string>
     <string name="recommendations">Mungkin kamu suka</string>
@@ -224,7 +224,7 @@
     <string name="opened">Dibuka</string>
 
     <string name="music_title">Music</string>
-    <string name="music_body">Zanime tidak memutar musik sendiri. Ketuk judul untuk mencari soundtrack-nya di Spotify.</string>
+    <string name="music_body">Putar lagu, album, playlist, dan podcast dari Spotify langsung di sini. Tempel tautannya di bawah, atau bagikan dari Spotify ke Zanime.</string>
     <string name="music_yours">Dari favorit dan daftarmu</string>
     <string name="music_trending">Soundtrack anime yang sedang tren</string>
     <string name="open_spotify">Buka di Spotify</string>
@@ -291,6 +291,71 @@
     <string name="terms">Ketentuan penggunaan</string>
     <string name="guidelines">Panduan komunitas</string>
     <string name="content_sources">Sumber konten dan lisensi</string>
-    <string name="sources_body">Data judul dan gambar: AniList. Webcomic: Pepper&amp;Carrot karya David Revoy (CC BY 4.0). Film: domain publik, lewat Wikimedia Commons. Font: DM Sans dan Anton (SIL Open Font License).</string>
+    <string name="sources_body">Data judul dan gambar: AniList. Webcomic: Pepper&amp;Carrot karya David Revoy (CC BY 4.0). Film: domain publik, lewat Wikimedia Commons. Trailer: diputar dengan pemutar resmi YouTube dan Dailymotion. Musik: pemutar tersemat resmi Spotify. Font: DM Sans dan Anton (SIL Open Font License).</string>
     <string name="open_link_failed">Tidak ada aplikasi yang bisa membuka tautan ini.</string>
+
+    <!-- Peramban dan pemutar di dalam app -->
+    <string name="web_reload">Muat ulang halaman</string>
+    <string name="web_open_browser">Buka di browser</string>
+    <string name="web_other_site">Tautan ini menuju %1$s, situs yang berbeda.</string>
+    <string name="web_refused">Zanime tidak bisa membuka tautan ini. Hanya halaman aman (https) yang dibuka di dalam Zanime.</string>
+    <string name="video_not_embeddable">Pemilik video ini tidak mengizinkannya diputar di luar situs mereka.</string>
+    <string name="video_not_found">Video ini sudah dihapus atau dijadikan privat.</string>
+    <string name="video_load_failed">Pemutar tidak bisa dimulai. Coba lagi sebentar lagi.</string>
+    <string name="video_open_on">Buka di %1$s</string>
+    <string name="video_official_player">Diputar dengan pemutar resmi %1$s di dalam Zanime. Zanime tidak mengunduh atau menyalinnya.</string>
+    <string name="video_terms">Video YouTube mengikuti Ketentuan Layanan YouTube.</string>
+    <string name="video_terms_link">Baca ketentuan YouTube</string>
+    <string name="trailer">Trailer</string>
+    <string name="trailer_of">Trailer: %1$s</string>
+    <string name="trailer_play">Putar trailer</string>
+    <string name="clear_web">Hapus data situs web</string>
+    <string name="clear_web_body">Keluar dari situs yang dibuka di dalam Zanime dan mengosongkan penyimpanannya.</string>
+    <string name="web_cleared">Data situs web dihapus.</string>
+
+    <!-- Pembaruan -->
+    <string name="update_ready_title">Zanime versi baru sudah siap</string>
+    <string name="update_later">Nanti</string>
+    <string name="update_versions">Versi %1$s sudah rilis. Kamu memakai %2$s.</string>
+    <string name="update_other_key">Android tidak mau memasang versi ini di atas yang sekarang karena tanda tangannya berbeda. Hapus Zanime satu kali, lalu pasang versi baru dari halaman rilis. Setelah itu pembaruan terpasang seperti biasa. Data yang hanya tersimpan di ponsel ini ikut terhapus saat Zanime dihapus.</string>
+    <string name="update_open_release">Buka halaman rilis</string>
+    <string name="update_downloading">Mengunduh…</string>
+    <string name="update_downloading_size">%1$d%% (%2$s dari %3$s)</string>
+    <string name="update_downloaded">Selesai diunduh dan sudah dicek. Siap dipasang.</string>
+    <string name="update_allow_installs">Android perlu izinmu untuk memasang aplikasi dari Zanime. Izinkan di layar berikutnya, lalu ketuk Pasang lagi.</string>
+    <string name="update_no_installer">Ponsel ini tidak punya aplikasi yang bisa memasang pembaruan.</string>
+    <string name="update_install">Pasang</string>
+    <string name="update_damaged">Unduhan tidak cocok dengan file yang dirilis, jadi sudah dihapus. Coba lagi.</string>
+    <string name="update_size">Ukuran unduhan: %1$s</string>
+    <string name="update_none_yet">Belum ada rilis yang dipublikasikan.</string>
+    <string name="whats_new_title">Yang baru di Zanime</string>
+    <string name="whats_new_close">Oke, mengerti</string>
+
+    <!-- Musik -->
+    <string name="music_paste_title">Putar dari Spotify</string>
+    <string name="music_paste_hint">Tempel tautan Spotify</string>
+    <string name="music_paste">Tempel</string>
+    <string name="music_play">Putar</string>
+    <string name="music_invalid">Itu bukan tautan Spotify yang bisa diputar Zanime. Pakai tautan lagu, album, playlist, artis, atau podcast dari open.spotify.com.</string>
+    <string name="music_short_link">Alamat pendek spotify.link tidak bisa dibaca. Salin tautan lengkapnya dari aplikasi Spotify.</string>
+    <string name="music_clipboard_empty">Tidak ada yang bisa ditempel.</string>
+    <string name="music_share_tip">Di Spotify, ketuk Bagikan lalu pilih Zanime untuk memutarnya di sini.</string>
+    <string name="music_preview_note">Ini pemutar resmi Spotify. Spotify yang menentukan apa yang diputar: tanpa akun biasanya hanya cuplikan singkat, jadi buka lagu lengkapnya di Spotify. Pemutaran berhenti saat kamu meninggalkan Zanime.</string>
+    <string name="music_save">Simpan di ponsel ini</string>
+    <string name="music_unsave">Hapus dari tersimpan</string>
+    <string name="music_stop">Tutup pemutar</string>
+    <string name="music_missing">Spotify tidak menemukan ini, atau pemiliknya tidak mengizinkannya diputar di luar Spotify.</string>
+    <string name="music_saved_title">Tersimpan di ponsel ini</string>
+    <string name="music_saved_empty">Belum ada yang tersimpan. Putar sesuatu, lalu ketuk ikon hati untuk menyimpannya di sini.</string>
+    <string name="music_remove">Hapus %1$s dari tersimpan</string>
+    <string name="music_playing_now">Sedang diputar</string>
+    <string name="music_untitled">%1$s di Spotify</string>
+    <string name="music_type_track">Lagu</string>
+    <string name="music_type_album">Album</string>
+    <string name="music_type_playlist">Playlist</string>
+    <string name="music_type_artist">Artis</string>
+    <string name="music_type_show">Podcast</string>
+    <string name="music_type_episode">Episode</string>
+    <string name="music_find_title">Cari musik di Spotify</string>
+    <string name="music_find_body">Ketuk judul untuk mencari soundtrack-nya di Spotify. Salin tautan lagu yang kamu suka, lalu tempel di atas untuk memutarnya di Zanime.</string>
 </resources>

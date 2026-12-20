@@ -6,6 +6,7 @@ query Detail($id: Int) {
     volumes
     season
     siteUrl
+    trailer { id site thumbnail }
     studios(isMain: true) { nodes { name } }
     nextAiringEpisode { episode airingAt }
     externalLinks { site url type language isDisabled }

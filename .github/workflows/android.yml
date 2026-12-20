@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    name: Test and build the APK
+    name: Test, build and publish the APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -37,20 +37,88 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - name: Use the owner's debug key, if one is configured
-        env:
-          KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/debug.keystore"
-            echo "ZANIME_KEYSTORE_FILE=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
-          fi
+      # Every build must be signed with the same key, or Android refuses to install it over the
+      # last one. The key is made once, on the first build, and kept in the Actions cache. Pull
+      # requests never get it; they build with a throwaway key.
+      - name: Restore the signing key
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.zanime-signing
+          key: zanime-signing-v1
 
-      - name: Unit tests and debug build
+      - name: Prepare the signing key
+        id: signing
+        if: github.event_name != 'pull_request'
+        env:
+          # Optional and stronger: a key the owner keeps in repository secrets wins over the cached one.
+          OWNER_KEYSTORE_BASE64: ${{ secrets.ZANIME_KEYSTORE_BASE64 }}
+          OWNER_KEYSTORE_PASSWORD: ${{ secrets.ZANIME_KEYSTORE_PASSWORD }}
+          OWNER_KEY_ALIAS: ${{ secrets.ZANIME_KEY_ALIAS }}
+          OWNER_KEY_PASSWORD: ${{ secrets.ZANIME_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          dir="$HOME/.zanime-signing"
+          created=false
+          if [ -n "${OWNER_KEYSTORE_BASE64:-}" ]; then
+            source=owner
+            mkdir -p "$HOME/.zanime-owner-key"
+            store="$HOME/.zanime-owner-key/zanime.keystore"
+            printf '%s' "$OWNER_KEYSTORE_BASE64" | base64 --decode > "$store"
+            key_alias="${OWNER_KEY_ALIAS:-zanime}"
+            storepass="$OWNER_KEYSTORE_PASSWORD"
+            keypass="${OWNER_KEY_PASSWORD:-$OWNER_KEYSTORE_PASSWORD}"
+            echo "::add-mask::$storepass"
+            echo "::add-mask::$keypass"
+          elif [ -s "$dir/zanime.p12" ] && [ -s "$dir/password" ]; then
+            source=cache
+            store="$dir/zanime.p12"
+            key_alias=zanime
+            storepass=$(cat "$dir/password")
+            keypass="$storepass"
+            echo "::add-mask::$storepass"
+          else
+            source=new
+            created=true
+            rm -rf "$dir"
+            mkdir -p "$dir"
+            storepass=$(openssl rand -hex 24)
+            echo "::add-mask::$storepass"
+            keypass="$storepass"
+            key_alias=zanime
+            store="$dir/zanime.p12"
+            keytool -genkeypair -keystore "$store" -storetype PKCS12 \
+              -alias "$key_alias" -keyalg RSA -keysize 4096 -validity 10950 \
+              -dname "CN=Zanime, O=CFSTUDIO-project" \
+              -storepass "$storepass" -keypass "$keypass" > /dev/null
+            printf '%s' "$storepass" > "$dir/password"
+            chmod 600 "$dir/password" "$store"
+          fi
+          # Fail early if the key cannot be opened, before the long build.
+          keytool -list -keystore "$store" -storepass "$storepass" -alias "$key_alias" > /dev/null
+          {
+            echo "ZANIME_KEYSTORE_FILE=$store"
+            echo "ZANIME_KEYSTORE_PASSWORD=$storepass"
+            echo "ZANIME_KEY_ALIAS=$key_alias"
+            echo "ZANIME_KEY_PASSWORD=$keypass"
+          } >> "$GITHUB_ENV"
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "created=$created" >> "$GITHUB_OUTPUT"
+          echo "Signing key: $source"
+
+      # Saved right away, so a failed build later on does not lose a key that was just made.
+      - name: Keep the new signing key
+        if: github.event_name != 'pull_request' && steps.signing.outputs.created == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.zanime-signing
+          key: zanime-signing-v1
+
+      - name: Unit tests and release build
         working-directory: android
         run: |
           set -o pipefail
-          ./gradlew testDebugUnitTest assembleDebug --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+          ./gradlew testDebugUnitTest assembleRelease --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
 
       # Puts the reason for a failure on the run's summary page, readable from a phone.
       - name: Explain a failed build
@@ -68,26 +136,93 @@ jobs:
           escaped=${escaped//$'\n'/'%0A'}
           echo "::error title=Build failed::$escaped"
 
+      # Writes what the app and the release page need: the APK under its fixed name, and
+      # version.json, which the app reads to learn that a newer build exists.
+      - name: Describe the build
+        id: describe
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/release"
+          mkdir -p "$out"
+          cp android/app/build/outputs/apk/release/app-release.apk "$out/zanime.apk"
+          sha=$(sha256sum "$out/zanime.apk" | cut -d' ' -f1)
+          size=$(stat -c %s "$out/zanime.apk")
+
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          apksigner=$(find "$sdk/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1)
+          [ -n "$apksigner" ] || { echo "::error::apksigner was not found in the Android SDK"; exit 1; }
+          "$apksigner" verify --print-certs "$out/zanime.apk" > "$RUNNER_TEMP/certs.txt"
+          signer=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -1 | tr 'A-F' 'a-f')
+          [ -n "$signer" ] || { echo "::error::The APK has no readable signature"; exit 1; }
+
+          if [ -n "${ZANIME_KEYSTORE_FILE:-}" ]; then
+            expected=$(keytool -exportcert -alias "$ZANIME_KEY_ALIAS" -keystore "$ZANIME_KEYSTORE_FILE" \
+              -storepass "$ZANIME_KEYSTORE_PASSWORD" | sha256sum | cut -d' ' -f1)
+            if [ "$signer" != "$expected" ]; then
+              echo "::error::The APK is not signed with the release key"
+              exit 1
+            fi
+          fi
+
+          version="0.1.${ZANIME_BUILD_NUMBER}"
+          jq -n \
+            --argjson code "$ZANIME_BUILD_NUMBER" \
+            --arg name "$version" \
+            --arg sha "$sha" \
+            --argjson size "$size" \
+            --arg signer "$signer" \
+            --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --rawfile notes android/app/src/main/assets/whats-new.txt \
+            '{versionCode: $code, versionName: $name, minSupportedVersionCode: 1, apk: "zanime.apk",
+              sha256: $sha, size: $size, signerSha256: $signer, notes: ($notes | rtrimstr("\n")), publishedAt: $at}' \
+            > "$out/version.json"
+          cat "$out/version.json"
+
+          {
+            echo "## Zanime $version"
+            echo
+            cat android/app/src/main/assets/whats-new.txt
+            echo
+            echo "### Cara memasang"
+            echo "1. Unduh \`zanime.apk\` di bawah, lalu buka."
+            echo "2. Kalau Android bertanya, izinkan pemasangan dari browser atau File Manager."
+            echo "3. Sudah punya Zanime? Tidak perlu unduh manual: aplikasi memberi tahu saat versi ini tersedia."
+            echo
+            echo "SHA-256: \`$sha\`"
+          } > "$out/notes.md"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-artifact@v7
         with:
-          name: zanime-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: zanime-apk
+          path: ${{ runner.temp }}/release/zanime.apk
           if-no-files-found: error
 
-      - name: Publish the test APK as a pre-release
+      - name: Publish the release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.describe.outputs.version }}
         run: |
-          apk="$RUNNER_TEMP/zanime-debug.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
-          {
-            echo "Test build $ZANIME_BUILD_NUMBER from commit ${GITHUB_SHA::7}."
-            echo
-            echo "1. Download zanime-debug.apk below and open it."
-            echo "2. Allow your browser to install apps if Android asks."
-            echo "3. If installing over an older test build fails, uninstall the old one first."
-          } > "$RUNNER_TEMP/notes.md"
+          set -euo pipefail
+          out="$RUNNER_TEMP/release"
+          tag="v$VERSION"
+          # A re-run of the same run number replaces its own release instead of failing.
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" "$out/zanime.apk" "$out/version.json" \
+            --target "$GITHUB_SHA" --title "Zanime $VERSION" --notes-file "$out/notes.md" --latest
+
+          # The old pre-release from the test-build days is no longer needed.
           gh release delete debug-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create debug-latest "$apk" --prerelease --target "$GITHUB_SHA" \
-            --title "Zanime test build $ZANIME_BUILD_NUMBER" --notes-file "$RUNNER_TEMP/notes.md"
+
+      # Keeps the newest ten builds; older ones only take up room. Tidying never fails a build.
+      - name: Remove old releases
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 100 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags.txt"
+          grep -E '^v0\.1\.[0-9]+$' "$RUNNER_TEMP/tags.txt" | tail -n +11 | while read -r old; do
+            gh release delete "$old" --yes --cleanup-tag
+          done

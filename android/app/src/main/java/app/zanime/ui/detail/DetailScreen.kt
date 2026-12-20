@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,6 +28,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +45,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,6 +56,7 @@ import app.zanime.data.Bucket
 import app.zanime.data.LibraryItem
 import app.zanime.data.ListStatus
 import app.zanime.data.Shelf
+import app.zanime.data.VideoRef
 import app.zanime.model.Kind
 import app.zanime.model.Media
 import app.zanime.model.MediaDetail
@@ -82,6 +86,7 @@ import app.zanime.ui.openLink
 import app.zanime.ui.sharedCover
 import app.zanime.ui.spotifySearch
 import app.zanime.ui.statusLabel
+import app.zanime.ui.theme.Slant
 import app.zanime.ui.theme.SlantBottom
 import app.zanime.ui.theme.SmallSlant
 import app.zanime.ui.theme.ZColors
@@ -131,10 +136,13 @@ private fun DetailContent(media: Media, state: Load<MediaDetail>, from: String, 
     val whereToRead = stringResource(R.string.where_to_read)
     val recommended = stringResource(R.string.recommendations)
 
-    /** Opening an official page is real history; nothing is recorded for just looking. */
+    /**
+     * Opening an official page is real history; nothing is recorded for just looking. YouTube and
+     * Dailymotion links play in Zanime's player, every other official page in its browser window.
+     */
     fun openOfficial(url: String, episode: Int) {
         graph.library.put(media.toLibrary(title, Bucket.HISTORY).copy(progress = episode, total = media.episodes))
-        context.openLink(url)
+        nav.open(url, title)
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -148,6 +156,7 @@ private fun DetailContent(media: Media, state: Load<MediaDetail>, from: String, 
             item(key = "facts") { Facts(media, detail) }
             if (detail != null) {
                 about(detail, media, title, nav)
+                trailer(detail, title, nav)
                 if (media.kind == Kind.ANIME && detail.officialEpisodes.isNotEmpty()) {
                     item(key = "episodes-title") { SectionTitle(episodesTitle) }
                     items(detail.officialEpisodes) { episode ->
@@ -179,7 +188,7 @@ private fun DetailContent(media: Media, state: Load<MediaDetail>, from: String, 
                     Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         ZButton(
                             stringResource(R.string.data_from),
-                            { detail.siteUrl?.let { context.openLink(it) } },
+                            { detail.siteUrl?.let { nav.web(it, "AniList") } },
                             kind = ButtonKind.Quiet,
                         )
                         ZButton(stringResource(R.string.report), { reporting = true }, icon = R.drawable.ic_flag, kind = ButtonKind.Quiet)
@@ -460,6 +469,49 @@ private fun LazyListScope.about(detail: MediaDetail, media: Media, title: String
                 )
             }
         }
+    }
+}
+
+/** The catalog's official trailer, played by its own host's embedded player. */
+private fun LazyListScope.trailer(detail: MediaDetail, title: String, nav: ZNav) {
+    val trailer = detail.trailer ?: return
+    val ref = VideoRef.trailer(trailer.site, trailer.id) ?: return
+    item(key = "trailer-title") { SectionTitle(stringResource(R.string.trailer)) }
+    item(key = "trailer") {
+        val heading = stringResource(R.string.trailer_of, title)
+        TrailerCard(ref, trailer.thumbnail) { nav.video(ref, heading) }
+    }
+}
+
+@Composable
+private fun TrailerCard(ref: VideoRef, thumbnail: String?, onPlay: () -> Unit) {
+    val label = stringResource(R.string.trailer_play)
+    Box(
+        Modifier
+            .padding(horizontal = 20.dp)
+            .fillMaxWidth()
+            .aspectRatio(16f / 9f)
+            .pressable(label = label, onClick = onPlay)
+            .clip(MaterialTheme.shapes.medium),
+    ) {
+        Cover(thumbnail ?: ref.thumbnail, null, null, Modifier.fillMaxSize())
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(0.5f to Color.Transparent, 1f to ZColors.Ink.copy(alpha = 0.75f)),
+            ),
+        )
+        Box(
+            Modifier.align(Alignment.Center).size(68.dp, 48.dp).clip(Slant).background(ZColors.Violet),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.ic_play), contentDescription = null, tint = ZColors.Ink, modifier = Modifier.size(26.dp))
+        }
+        Text(
+            ref.site.label,
+            style = MaterialTheme.typography.labelMedium,
+            color = ZColors.Text,
+            modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+        )
     }
 }
 

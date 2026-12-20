@@ -57,7 +57,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.zanime.R
+import app.zanime.data.SpotifyLink
+import app.zanime.data.VideoRef
 import app.zanime.model.Kind
+import app.zanime.ui.LocalGraph
 import app.zanime.ui.LocalNavScope
 import app.zanime.ui.LocalSettings
 import app.zanime.ui.LocalSharedScope
@@ -74,6 +77,9 @@ import app.zanime.ui.profile.ProfileScreen
 import app.zanime.ui.search.SearchScreen
 import app.zanime.ui.settings.SettingsScreen
 import app.zanime.ui.theme.ZColors
+import app.zanime.ui.web.VideoScreen
+import app.zanime.ui.web.WebPolicy
+import app.zanime.ui.web.WebViewerScreen
 
 object Routes {
     const val HOME = "home"
@@ -88,6 +94,8 @@ object Routes {
     const val CLASSICS = "classics"
     const val PLAYER = "player/{key}"
     const val EDIT_PROFILE = "edit-profile"
+    const val WEB = "web/{url}?title={title}"
+    const val VIDEO = "video/{site}?v={v}&list={list}&title={title}"
 }
 
 /** Screen changes, so screens do not need to know about route strings. */
@@ -125,6 +133,29 @@ class ZNav(private val controller: NavHostController) {
     fun classics() = controller.navigate(Routes.CLASSICS)
     fun player(key: String) = controller.navigate("player/${Uri.encode(key)}")
     fun editProfile() = controller.navigate(Routes.EDIT_PROFILE)
+
+    /** Opens an official page in Zanime's own browser window. Anything that is not https is ignored. */
+    fun web(url: String, title: String? = null) {
+        if (!WebPolicy.isOpenable(url)) return
+        val suffix = title?.let { "?title=${NavText.pack(it)}" }.orEmpty()
+        controller.navigate("web/${NavText.pack(url)}$suffix")
+    }
+
+    /** Plays a video from its official host in the in-app player. */
+    fun video(ref: VideoRef, title: String? = null) {
+        val query = listOfNotNull(
+            ref.videoId?.let { "v=$it" },
+            ref.playlistId?.let { "list=$it" },
+            title?.let { "title=${NavText.pack(it)}" },
+        ).joinToString("&")
+        controller.navigate("video/${ref.site.code}" + if (query.isEmpty()) "" else "?$query")
+    }
+
+    /** A YouTube or Dailymotion link plays in the player; any other page opens in the browser window. */
+    fun open(url: String, title: String? = null) {
+        val ref = VideoRef.parse(url)
+        if (ref != null) video(ref, title) else web(url, title)
+    }
 }
 
 private data class Tab(val route: String, val icon: Int, val label: Int)
@@ -156,9 +187,10 @@ private fun NavGraphBuilder.screen(
 }
 
 @Composable
-fun MainApp(linkedTitle: Int?, onLinkConsumed: () -> Unit) {
+fun MainApp(linkedTitle: Int?, onLinkConsumed: () -> Unit, sharedMusic: SpotifyLink?, onMusicConsumed: () -> Unit) {
     val controller = rememberNavController()
     val nav = remember(controller) { ZNav(controller) }
+    val graph = LocalGraph.current
     val entry by controller.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val still = LocalSettings.current.reduceMotion
@@ -168,6 +200,14 @@ fun MainApp(linkedTitle: Int?, onLinkConsumed: () -> Unit) {
         if (linkedTitle != null) {
             nav.detail(linkedTitle, "link")
             onLinkConsumed()
+        }
+    }
+    // A Spotify link shared from the Spotify app starts playing in the Music tab.
+    LaunchedEffect(sharedMusic) {
+        if (sharedMusic != null) {
+            graph.music.play(sharedMusic)
+            nav.tab(Routes.MUSIC)
+            onMusicConsumed()
         }
     }
 
@@ -202,7 +242,7 @@ fun MainApp(linkedTitle: Int?, onLinkConsumed: () -> Unit) {
                     screen(Routes.HISTORY) { HistoryScreen(nav) }
                     screen(Routes.MUSIC) { MusicScreen() }
                     screen(Routes.PROFILE) { ProfileScreen(nav) }
-                    screen(Routes.SETTINGS) { SettingsScreen() }
+                    screen(Routes.SETTINGS) { SettingsScreen(nav) }
                     screen(Routes.SEARCH, listOf(optionalText("genre"), optionalText("tag"), optionalText("type"))) {
                         val args = it.arguments
                         SearchScreen(
@@ -224,6 +264,31 @@ fun MainApp(linkedTitle: Int?, onLinkConsumed: () -> Unit) {
                         PlayerScreen(nav, it.arguments?.getString("key").orEmpty())
                     }
                     screen(Routes.EDIT_PROFILE) { EditProfileScreen(nav) }
+                    screen(Routes.WEB, listOf(navArgument("url") { type = NavType.StringType }, optionalText("title"))) {
+                        val url = NavText.unpack(it.arguments?.getString("url"))
+                        if (url != null && WebPolicy.isOpenable(url)) {
+                            WebViewerScreen(nav, url, NavText.unpack(it.arguments?.getString("title")))
+                        } else {
+                            LaunchedEffect(Unit) { nav.back() }
+                        }
+                    }
+                    screen(
+                        Routes.VIDEO,
+                        listOf(
+                            navArgument("site") { type = NavType.StringType },
+                            optionalText("v"),
+                            optionalText("list"),
+                            optionalText("title"),
+                        ),
+                    ) {
+                        val args = it.arguments
+                        val ref = VideoRef.of(args?.getString("site"), args?.getString("v"), args?.getString("list"))
+                        if (ref != null) {
+                            VideoScreen(nav, ref, NavText.unpack(args?.getString("title")))
+                        } else {
+                            LaunchedEffect(Unit) { nav.back() }
+                        }
+                    }
                 }
             }
         }

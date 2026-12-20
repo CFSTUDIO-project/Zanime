@@ -47,6 +47,9 @@ data class Media(
 
 data class ExternalLink(val site: String, val url: String, val language: String?)
 
+/** The official trailer that the catalog links to. [site] is "youtube" or "dailymotion". */
+data class Trailer(val site: String, val id: String, val thumbnail: String?)
+
 /** An episode that an official streaming service lists for this title. */
 data class OfficialEpisode(val title: String, val thumbnail: String?, val url: String, val site: String)
 
@@ -63,6 +66,7 @@ data class MediaDetail(
     val officialEpisodes: List<OfficialEpisode>,
     val recommendations: List<Media>,
     val siteUrl: String?,
+    val trailer: Trailer? = null,
 )
 
 data class MediaPage(val items: List<Media>, val page: Int, val hasNext: Boolean)

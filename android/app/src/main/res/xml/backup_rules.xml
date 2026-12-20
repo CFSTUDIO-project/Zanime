@@ -3,4 +3,5 @@
 <full-backup-content>
     <exclude domain="sharedpref" path="secure.xml" />
     <exclude domain="sharedpref" path="update.xml" />
+    <exclude domain="sharedpref" path="whatsnew.xml" />
 </full-backup-content>

@@ -10,7 +10,9 @@ import app.zanime.core.AppError
 import app.zanime.core.AppException
 import app.zanime.core.toAppError
 import app.zanime.data.AccountStatus
+import app.zanime.data.SpotifyLink
 import app.zanime.data.SyncState
+import app.zanime.data.UpdateCheck
 import app.zanime.data.UpdatePolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -36,10 +38,24 @@ class RootViewModel(private val graph: AppGraph) : ViewModel() {
     private val linkedTitle = MutableStateFlow<Int?>(null)
     val pendingTitle: StateFlow<Int?> = linkedTitle.asStateFlow()
 
+    private val sharedLink = MutableStateFlow<SpotifyLink?>(null)
+    val pendingMusic: StateFlow<SpotifyLink?> = sharedLink.asStateFlow()
+
     private val guestOffer = MutableStateFlow(0)
     val adoptOffer: StateFlow<Int> = guestOffer.asStateFlow()
 
+    private val offer = MutableStateFlow<UpdatePolicy?>(null)
+
+    /** A newer build the person hasn't answered yet. */
+    val updateOffer: StateFlow<UpdatePolicy?> = offer.asStateFlow()
+
+    private val news = MutableStateFlow(graph.whatsNew.pending(BuildConfig.VERSION_CODE))
+
+    /** What changed in this build, until the person has read it once. */
+    val whatsNew: StateFlow<String?> = news.asStateFlow()
+
     private var job: Job? = null
+    private var updateCheck: Job? = null
     private var checkedAt = 0L
     private var retriedAutomatically = false
 
@@ -75,20 +91,16 @@ class RootViewModel(private val graph: AppGraph) : ViewModel() {
             val next = boot()
             if (next == BootState.Ready) retriedAutomatically = false
             state.value = next
+            if (next == BootState.Ready) checkForUpdate()
         }
     }
 
     private suspend fun boot(): BootState {
+        // The "update required" gate goes by the last answer from GitHub. Asking again here
+        // would hold up the start; checkForUpdate() asks in the background once the app is up.
         val cached = graph.updates.cached()
-        if (!graph.connectivity.isConnected()) {
-            return if (cached?.requiresUpdate(BuildConfig.VERSION_CODE) == true) {
-                BootState.UpdateRequired(cached)
-            } else {
-                BootState.Failed(AppError.Offline)
-            }
-        }
-        val policy = graph.updates.refresh()
-        if (policy != null && policy.requiresUpdate(BuildConfig.VERSION_CODE)) return BootState.UpdateRequired(policy)
+        if (cached != null && cached.requiresUpdate(BuildConfig.VERSION_CODE)) return BootState.UpdateRequired(cached)
+        if (!graph.connectivity.isConnected()) return BootState.Failed(AppError.Offline)
 
         if (graph.auth.configured) {
             return if (graph.auth.session.value == null) BootState.SignIn() else verifyAccount()
@@ -158,6 +170,40 @@ class RootViewModel(private val graph: AppGraph) : ViewModel() {
         linkedTitle.value = null
     }
 
+    /** Text shared to Zanime from another app. A Spotify link starts playing in the Music tab. */
+    fun handleShare(text: String?) {
+        val link = text?.let { SpotifyLink.find(it) } ?: return
+        sharedLink.value = link
+    }
+
+    fun musicConsumed() {
+        sharedLink.value = null
+    }
+
+    /** Looks for a newer build without holding anything up: the answer arrives when GitHub replies. */
+    fun checkForUpdate() {
+        if (updateCheck?.isActive == true || graph.updates.checkedRecently()) return
+        updateCheck = viewModelScope.launch {
+            val found = graph.updates.check() as? UpdateCheck.Found ?: return@launch
+            val policy = found.policy
+            when {
+                policy.requiresUpdate(BuildConfig.VERSION_CODE) -> state.value = BootState.UpdateRequired(policy)
+                policy.offersUpdate(BuildConfig.VERSION_CODE) && !graph.updates.isDismissed(policy) -> offer.value = policy
+            }
+        }
+    }
+
+    fun whatsNewSeen() {
+        graph.whatsNew.markSeen(BuildConfig.VERSION_CODE)
+        news.value = null
+    }
+
+    /** "Later" for the build on offer. The next build is offered again. */
+    fun updateLater() {
+        offer.value?.let { graph.updates.dismiss(it) }
+        offer.value = null
+    }
+
     private fun completeSignIn(callbackUrl: String) {
         if (!graph.auth.configured) return
         job?.cancel()
@@ -168,6 +214,7 @@ class RootViewModel(private val graph: AppGraph) : ViewModel() {
                 val next = verifyAccount()
                 if (next == BootState.Ready) guestOffer.value = graph.library.guestItems().size
                 state.value = next
+                if (next == BootState.Ready) checkForUpdate()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -196,6 +243,7 @@ class RootViewModel(private val graph: AppGraph) : ViewModel() {
     /** Re-checks the account when the app comes back after a while. */
     fun onResume() {
         if (SystemClock.elapsedRealtime() - checkedAt > RECHECK_AFTER) recheckAccount()
+        if (state.value == BootState.Ready) checkForUpdate()
     }
 
     private fun recheckAccount() {

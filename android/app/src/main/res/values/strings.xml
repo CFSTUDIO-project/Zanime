@@ -165,8 +165,8 @@
     <string name="where_to_watch">Where to watch</string>
     <string name="where_to_read">Where to read</string>
     <string name="content_unavailable">Content unavailable</string>
-    <string name="unavailable_anime">Zanime has no licensed stream for this title. These official services list it:</string>
-    <string name="unavailable_comic">Zanime has no licensed pages for this title. Read it from official sources:</string>
+    <string name="unavailable_anime">Zanime has no stream of its own for this title. These official services list it. They open inside Zanime, and some may ask you to sign in or subscribe:</string>
+    <string name="unavailable_comic">Zanime has no pages of its own for this title. Read it from these official sources, opened inside Zanime. Some may ask you to sign in or pay:</string>
     <string name="no_official_links">No official links are listed for this title yet.</string>
     <string name="soundtrack">Find the soundtrack on Spotify</string>
     <string name="recommendations">You might also like</string>
@@ -235,7 +235,7 @@
 
     <!-- Music -->
     <string name="music_title">Music</string>
-    <string name="music_body">Zanime doesn\'t play music itself. Tap a title to look for its soundtrack in Spotify.</string>
+    <string name="music_body">Play songs, albums, playlists and podcasts from Spotify right here. Paste a link below, or share one to Zanime from Spotify.</string>
     <string name="music_yours">From your favorites and list</string>
     <string name="music_trending">Trending anime soundtracks</string>
     <string name="open_spotify">Open in Spotify</string>
@@ -304,6 +304,71 @@
     <string name="terms">Terms of use</string>
     <string name="guidelines">Community guidelines</string>
     <string name="content_sources">Content sources and licences</string>
-    <string name="sources_body">Title data and artwork: AniList. Webcomic: Pepper&amp;Carrot by David Revoy (CC BY 4.0). Films: public domain, via Wikimedia Commons. Fonts: DM Sans and Anton (SIL Open Font License).</string>
+    <string name="sources_body">Title data and artwork: AniList. Webcomic: Pepper&amp;Carrot by David Revoy (CC BY 4.0). Films: public domain, via Wikimedia Commons. Trailers: played with the official YouTube and Dailymotion players. Music: Spotify\'s own embedded player. Fonts: DM Sans and Anton (SIL Open Font License).</string>
     <string name="open_link_failed">No app can open this link.</string>
+
+    <!-- In-app browser and players -->
+    <string name="web_reload">Reload page</string>
+    <string name="web_open_browser">Open in browser</string>
+    <string name="web_other_site">This link goes to %1$s, a different site.</string>
+    <string name="web_refused">Zanime can\'t open this link. Only secure (https) pages open inside Zanime.</string>
+    <string name="video_not_embeddable">The owner of this video doesn\'t allow it to play outside their own site.</string>
+    <string name="video_not_found">This video was removed or made private.</string>
+    <string name="video_load_failed">The player couldn\'t start. Try again in a moment.</string>
+    <string name="video_open_on">Open on %1$s</string>
+    <string name="video_official_player">Played with the official %1$s player, inside Zanime. Zanime doesn\'t download or copy it.</string>
+    <string name="video_terms">YouTube videos follow YouTube\'s Terms of Service.</string>
+    <string name="video_terms_link">Read YouTube\'s terms</string>
+    <string name="trailer">Trailer</string>
+    <string name="trailer_of">Trailer: %1$s</string>
+    <string name="trailer_play">Play trailer</string>
+    <string name="clear_web">Clear website data</string>
+    <string name="clear_web_body">Signs you out of sites opened inside Zanime and empties their storage.</string>
+    <string name="web_cleared">Website data cleared.</string>
+
+    <!-- Updates -->
+    <string name="update_ready_title">A new version of Zanime is ready</string>
+    <string name="update_later">Not now</string>
+    <string name="update_versions">Version %1$s is out. You have %2$s.</string>
+    <string name="update_other_key">Android won\'t install this over the version you have because it is signed with a different key. Uninstall Zanime once, then install the new version from the release page. After that, updates install normally. Anything stored only on this phone is removed when you uninstall.</string>
+    <string name="update_open_release">Open release page</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_downloading_size">%1$d%% (%2$s of %3$s)</string>
+    <string name="update_downloaded">Downloaded and checked. Ready to install.</string>
+    <string name="update_allow_installs">Android needs your permission to install apps from Zanime. Allow it on the next screen, then tap Install again.</string>
+    <string name="update_no_installer">This phone has no app that can install updates.</string>
+    <string name="update_install">Install</string>
+    <string name="update_damaged">The download didn\'t match the published file, so it was deleted. Try again.</string>
+    <string name="update_size">Download size: %1$s</string>
+    <string name="update_none_yet">No release has been published yet.</string>
+    <string name="whats_new_title">What\'s new in Zanime</string>
+    <string name="whats_new_close">Got it</string>
+
+    <!-- Music -->
+    <string name="music_paste_title">Play from Spotify</string>
+    <string name="music_paste_hint">Paste a Spotify link</string>
+    <string name="music_paste">Paste</string>
+    <string name="music_play">Play</string>
+    <string name="music_invalid">That isn\'t a Spotify link Zanime can play. Use a song, album, playlist, artist or podcast link from open.spotify.com.</string>
+    <string name="music_short_link">Short spotify.link addresses can\'t be read. Copy the full link from the Spotify app instead.</string>
+    <string name="music_clipboard_empty">Nothing to paste.</string>
+    <string name="music_share_tip">In Spotify, tap Share and choose Zanime to play it here.</string>
+    <string name="music_preview_note">This is Spotify\'s own player. Spotify decides what it plays: without an account it is usually a short preview, so open the full song in Spotify. Playback stops when you leave Zanime.</string>
+    <string name="music_save">Save on this phone</string>
+    <string name="music_unsave">Remove from saved</string>
+    <string name="music_stop">Close player</string>
+    <string name="music_missing">Spotify can\'t find this, or its owner doesn\'t allow it to be played outside Spotify.</string>
+    <string name="music_saved_title">Saved on this phone</string>
+    <string name="music_saved_empty">Nothing saved yet. Play something, then tap the heart to keep it here.</string>
+    <string name="music_remove">Remove %1$s from saved</string>
+    <string name="music_playing_now">Now playing</string>
+    <string name="music_untitled">%1$s on Spotify</string>
+    <string name="music_type_track">Song</string>
+    <string name="music_type_album">Album</string>
+    <string name="music_type_playlist">Playlist</string>
+    <string name="music_type_artist">Artist</string>
+    <string name="music_type_show">Podcast</string>
+    <string name="music_type_episode">Episode</string>
+    <string name="music_find_title">Find music in Spotify</string>
+    <string name="music_find_body">Tap a title to search for its soundtrack in Spotify. Copy the link of a song you like and paste it above to play it in Zanime.</string>
 </resources>
