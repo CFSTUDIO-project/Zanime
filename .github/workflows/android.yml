@@ -151,9 +151,14 @@ jobs:
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           apksigner=$(find "$sdk/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1)
           [ -n "$apksigner" ] || { echo "::error::apksigner was not found in the Android SDK"; exit 1; }
-          "$apksigner" verify --print-certs "$out/zanime.apk" > "$RUNNER_TEMP/certs.txt"
-          signer=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -1 | tr 'A-F' 'a-f')
-          [ -n "$signer" ] || { echo "::error::The APK has no readable signature"; exit 1; }
+          "$apksigner" verify --print-certs "$out/zanime.apk" > "$RUNNER_TEMP/certs.txt" 2>&1
+          # Only public certificate details are printed. They show what the check below looked at.
+          cat "$RUNNER_TEMP/certs.txt"
+          signer=$(grep -iE 'certificate SHA-256 digest' "$RUNNER_TEMP/certs.txt" | head -1 | sed 's/.*digest: *//' | tr -d ' \r' | tr 'A-F' 'a-f' || true)
+          if ! [[ "$signer" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::The APK has no readable signature"
+            exit 1
+          fi
 
           if [ -n "${ZANIME_KEYSTORE_FILE:-}" ]; then
             expected=$(keytool -exportcert -alias "$ZANIME_KEY_ALIAS" -keystore "$ZANIME_KEYSTORE_FILE" \
