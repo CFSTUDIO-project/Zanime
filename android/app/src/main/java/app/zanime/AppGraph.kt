@@ -9,6 +9,7 @@ import app.zanime.data.CatalogRepository
 import app.zanime.data.CloudRepository
 import app.zanime.data.FreeContentRepository
 import app.zanime.data.LibraryStore
+import app.zanime.data.OfficialRepository
 import app.zanime.data.SecureStore
 import app.zanime.data.SettingsStore
 import app.zanime.data.SpotifyStore
@@ -37,6 +38,7 @@ class AppGraph(app: Application) {
     val cloud = CloudRepository(http, auth, BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY)
     val catalog = CatalogRepository(AniListApi(http))
     val free = FreeContentRepository(http)
+    val official = OfficialRepository(http)
     val updates = UpdateChecker(app, http)
     val installer = UpdateInstaller(app, http, scope)
     val music = SpotifyStore(app, http)

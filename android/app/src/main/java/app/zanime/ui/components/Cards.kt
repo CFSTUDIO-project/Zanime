@@ -148,6 +148,17 @@ fun RankRow(rank: Int, media: Media, onClick: () -> Unit) {
     }
 }
 
+/** The violet tile that marks a thumbnail as something to play. */
+@Composable
+fun PlayBadge(modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(30.dp).background(ZColors.Violet, MaterialTheme.shapes.extraSmall),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(R.drawable.ic_play), null, tint = ZColors.Ink, modifier = Modifier.size(14.dp))
+    }
+}
+
 /** Short facts about a title, spaced apart instead of joined with punctuation. */
 @Composable
 fun MetaLine(parts: List<String>, modifier: Modifier = Modifier) {

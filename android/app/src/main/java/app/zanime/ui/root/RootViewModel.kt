@@ -49,7 +49,7 @@ class RootViewModel(private val graph: AppGraph) : ViewModel() {
     /** A newer build the person hasn't answered yet. */
     val updateOffer: StateFlow<UpdatePolicy?> = offer.asStateFlow()
 
-    private val news = MutableStateFlow(graph.whatsNew.pending(BuildConfig.VERSION_CODE))
+    private val news = MutableStateFlow(graph.whatsNew.pending())
 
     /** What changed in this build, until the person has read it once. */
     val whatsNew: StateFlow<String?> = news.asStateFlow()
@@ -194,7 +194,7 @@ class RootViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     fun whatsNewSeen() {
-        graph.whatsNew.markSeen(BuildConfig.VERSION_CODE)
+        graph.whatsNew.markSeen()
         news.value = null
     }
 

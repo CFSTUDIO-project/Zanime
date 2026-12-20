@@ -69,6 +69,7 @@ import app.zanime.R
 import app.zanime.data.Bucket
 import app.zanime.data.Classic
 import app.zanime.data.ComicEpisode
+import app.zanime.data.OfficialVideo
 import app.zanime.data.LibraryItem
 import app.zanime.data.Shelf
 import app.zanime.model.CatalogFilters
@@ -83,6 +84,7 @@ import app.zanime.ui.LocalSettings
 import app.zanime.ui.components.Cover
 import app.zanime.ui.components.ErrorPanel
 import app.zanime.ui.components.MetaLine
+import app.zanime.ui.components.PlayBadge
 import app.zanime.ui.components.PosterRail
 import app.zanime.ui.components.RailPlaceholder
 import app.zanime.ui.components.RankRow
@@ -112,6 +114,7 @@ fun HomeScreen(nav: ZNav) {
     val anime by vm.anime.collectAsStateWithLifecycle()
     val comics by vm.comics.collectAsStateWithLifecycle()
     val classics by vm.classics.collectAsStateWithLifecycle()
+    val official by vm.official.collectAsStateWithLifecycle()
     val free by vm.free.collectAsStateWithLifecycle()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val problem by vm.refreshProblem.collectAsStateWithLifecycle()
@@ -160,7 +163,7 @@ fun HomeScreen(nav: ZNav) {
                 label = "feed",
             ) { page ->
                 if (page == 0) {
-                    AnimeFeed(anime, classics, history.filter { it.shelf == Shelf.ANIME }, animeList, nav, vm::loadAnime)
+                    AnimeFeed(anime, classics, official, history.filter { it.shelf == Shelf.ANIME }, animeList, nav, vm::loadAnime)
                 } else {
                     ComicsFeed(comics, free, history.filter { it.shelf == Shelf.COMIC }, comicsList, nav, vm::loadComics)
                 }
@@ -191,6 +194,7 @@ private fun Header(onSearch: () -> Unit) {
 private fun AnimeFeed(
     state: Load<HomeAnime>,
     classics: Load<List<Classic>>,
+    official: Load<List<OfficialVideo>>,
     history: List<LibraryItem>,
     list: LazyListState,
     nav: ZNav,
@@ -201,6 +205,7 @@ private fun AnimeFeed(
         resume = stringResource(R.string.continue_watching),
         trending = stringResource(R.string.rail_trending),
         season = stringResource(R.string.rail_season),
+        official = stringResource(R.string.rail_official),
         classics = stringResource(R.string.rail_classics),
         top = stringResource(R.string.rail_top),
         genres = stringResource(R.string.rail_genres),
@@ -213,6 +218,7 @@ private fun AnimeFeed(
             continueSection(titles.resume, history, nav)
             mediaRail("trending", titles.trending, trending.drop(5), nav)
             mediaRail("season", titles.season, AgeFilter.visible(home.seasonal, anti18), nav)
+            officialSection(titles.official, official, nav)
             classicsSection(titles.classics, classics, nav)
             rankedSection(titles.top, AgeFilter.visible(home.top, anti18).take(10), nav)
             genreSection(titles.genres, Kind.ANIME, nav)
@@ -223,6 +229,7 @@ private fun AnimeFeed(
                 item(key = "loading") { LoadingFeed() }
             }
             continueSection(titles.resume, history, nav)
+            officialSection(titles.official, official, nav)
             classicsSection(titles.classics, classics, nav)
         }
     }
@@ -280,6 +287,7 @@ private data class FeedTitles(
     val resume: String,
     val trending: String,
     val season: String,
+    val official: String,
     val classics: String,
     val top: String,
     val genres: String,
@@ -301,6 +309,14 @@ private fun LazyListScope.classicsSection(title: String, classics: Load<List<Cla
     if (classics !is Load.Ready) return
     item(key = "classics-title") { SectionTitle(title, action = stringResource(R.string.see_all), onAction = nav::classics) }
     item(key = "classics") { ClassicsRail(classics.value) { nav.player(it.key) } }
+}
+
+private fun LazyListScope.officialSection(title: String, official: Load<List<OfficialVideo>>, nav: ZNav) {
+    if (official !is Load.Ready) return
+    item(key = "official-title") { SectionTitle(title, action = stringResource(R.string.see_all), onAction = nav::official) }
+    item(key = "official") {
+        OfficialRail(official.value.take(10)) { video -> video.ref?.let { nav.video(it, video.title) } }
+    }
 }
 
 private fun LazyListScope.rankedSection(title: String, media: List<Media>, nav: ZNav) {
@@ -481,20 +497,33 @@ private fun ClassicsRail(classics: List<Classic>, onOpen: (Classic) -> Unit) {
                         null,
                         Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.small),
                     )
-                    Box(
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(8.dp)
-                            .size(30.dp)
-                            .background(ZColors.Violet, MaterialTheme.shapes.extraSmall),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(painterResource(R.drawable.ic_play), null, tint = ZColors.Ink, modifier = Modifier.size(14.dp))
-                    }
+                    PlayBadge(Modifier.align(Alignment.BottomEnd).padding(8.dp))
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(classic.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(classic.year.toString(), style = MaterialTheme.typography.bodySmall, color = ZColors.Muted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun OfficialRail(videos: List<OfficialVideo>, onOpen: (OfficialVideo) -> Unit) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        items(videos, key = { it.id }) { video ->
+            Column(Modifier.width(220.dp).pressable(label = video.title) { onOpen(video) }) {
+                Box {
+                    Cover(
+                        video.thumbnail,
+                        null,
+                        null,
+                        Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.small),
+                    )
+                    PlayBadge(Modifier.align(Alignment.BottomEnd).padding(8.dp))
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(video.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(video.channel, style = MaterialTheme.typography.bodySmall, color = ZColors.Muted, maxLines = 1)
             }
         }
     }

@@ -371,4 +371,11 @@
     <string name="music_type_episode">Episode</string>
     <string name="music_find_title">Find music in Spotify</string>
     <string name="music_find_body">Tap a title to search for its soundtrack in Spotify. Copy the link of a song you like and paste it above to play it in Zanime.</string>
+
+    <!-- Official channels -->
+    <string name="rail_official">Free to watch from official channels</string>
+    <string name="official_title">Official channels</string>
+    <string name="official_intro">The latest videos from YouTube channels run by the companies that license these shows. They play in YouTube\'s own player inside Zanime, and Zanime never downloads or copies them.</string>
+    <string name="official_note">What is available depends on the channel and where you are. If a video can\'t play outside YouTube, Zanime says so and offers to open it on YouTube.</string>
+    <string name="official_open_channel">Open %1$s on YouTube</string>
 </resources>

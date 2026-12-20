@@ -71,6 +71,7 @@ import app.zanime.ui.comics.ReaderScreen
 import app.zanime.ui.detail.DetailScreen
 import app.zanime.ui.history.HistoryScreen
 import app.zanime.ui.home.HomeScreen
+import app.zanime.ui.official.OfficialScreen
 import app.zanime.ui.music.MusicScreen
 import app.zanime.ui.profile.EditProfileScreen
 import app.zanime.ui.profile.ProfileScreen
@@ -92,6 +93,7 @@ object Routes {
     const val COMICS = "comics"
     const val READER = "reader/{episode}"
     const val CLASSICS = "classics"
+    const val OFFICIAL = "official"
     const val PLAYER = "player/{key}"
     const val EDIT_PROFILE = "edit-profile"
     const val WEB = "web/{url}?title={title}"
@@ -131,6 +133,7 @@ class ZNav(private val controller: NavHostController) {
         popUpTo(Routes.READER) { inclusive = true }
     }
     fun classics() = controller.navigate(Routes.CLASSICS)
+    fun official() = controller.navigate(Routes.OFFICIAL)
     fun player(key: String) = controller.navigate("player/${Uri.encode(key)}")
     fun editProfile() = controller.navigate(Routes.EDIT_PROFILE)
 
@@ -260,6 +263,7 @@ fun MainApp(linkedTitle: Int?, onLinkConsumed: () -> Unit, sharedMusic: SpotifyL
                         ReaderScreen(nav, it.arguments?.getInt("episode") ?: 1)
                     }
                     screen(Routes.CLASSICS) { ClassicsScreen(nav) }
+                    screen(Routes.OFFICIAL) { OfficialScreen(nav) }
                     screen(Routes.PLAYER, listOf(navArgument("key") { type = NavType.StringType })) {
                         PlayerScreen(nav, it.arguments?.getString("key").orEmpty())
                     }

@@ -60,6 +60,6 @@ class UpdateChecker(context: Context, private val http: OkHttpClient) {
     }
 
     private companion object {
-        const val RECHECK_AFTER_MS = 6 * 60 * 60 * 1000L
+        const val RECHECK_AFTER_MS = 15 * 60 * 1000L
     }
 }

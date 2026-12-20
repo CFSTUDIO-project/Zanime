@@ -358,4 +358,11 @@
     <string name="music_type_episode">Episode</string>
     <string name="music_find_title">Cari musik di Spotify</string>
     <string name="music_find_body">Ketuk judul untuk mencari soundtrack-nya di Spotify. Salin tautan lagu yang kamu suka, lalu tempel di atas untuk memutarnya di Zanime.</string>
+
+    <!-- Kanal resmi -->
+    <string name="rail_official">Tonton gratis dari kanal resmi</string>
+    <string name="official_title">Kanal resmi</string>
+    <string name="official_intro">Video terbaru dari kanal YouTube milik perusahaan pemegang lisensi anime-nya. Diputar di pemutar resmi YouTube di dalam Zanime. Zanime tidak pernah mengunduh atau menyalin videonya.</string>
+    <string name="official_note">Apa yang tersedia tergantung kanalnya dan wilayahmu. Kalau sebuah video tidak bisa diputar di luar YouTube, Zanime akan memberi tahu dan menawarkan untuk membukanya di YouTube.</string>
+    <string name="official_open_channel">Buka %1$s di YouTube</string>
 </resources>
