@@ -16,7 +16,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -69,6 +68,7 @@ import app.zanime.ui.LocalSettings
 import app.zanime.ui.components.ButtonKind
 import app.zanime.ui.components.ErrorPanel
 import app.zanime.ui.components.Fullscreen
+import app.zanime.ui.components.OverlayVisibility
 import app.zanime.ui.components.ZButton
 import app.zanime.ui.components.ZIconButton
 import app.zanime.ui.nav.ZNav
@@ -146,7 +146,7 @@ fun WebViewerScreen(nav: ZNav, url: String, title: String?) {
                     }
                 }
 
-                AnimatedVisibility(
+                OverlayVisibility(
                     visible = state.noticeVisible,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     enter = slideInVertically { it } + fadeIn(),

@@ -13,7 +13,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -58,6 +57,7 @@ import app.zanime.ui.components.ButtonKind
 import app.zanime.ui.components.ErrorPanel
 import app.zanime.ui.components.Fullscreen
 import app.zanime.ui.components.MessagePanel
+import app.zanime.ui.components.OverlayVisibility
 import app.zanime.ui.components.TopBar
 import app.zanime.ui.components.ZButton
 import app.zanime.ui.components.shimmer
@@ -143,7 +143,7 @@ fun VideoScreen(nav: ZNav, ref: VideoRef, title: String?) {
                     if (immersive) Modifier.weight(1f).fillMaxWidth() else Modifier.fillMaxWidth().aspectRatio(16f / 9f),
                 ) {
                     AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
-                    AnimatedVisibility(
+                    OverlayVisibility(
                         visible = phase is Phase.Loading,
                         exit = fadeOut(tween(300)),
                     ) {

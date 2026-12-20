@@ -93,6 +93,7 @@ import app.zanime.ui.components.ButtonKind
 import app.zanime.ui.components.Cover
 import app.zanime.ui.components.ErrorPanel
 import app.zanime.ui.components.MessagePanel
+import app.zanime.ui.components.OverlayVisibility
 import app.zanime.ui.components.SectionTitle
 import app.zanime.ui.components.TopBar
 import app.zanime.ui.components.ZButton
@@ -517,7 +518,7 @@ private fun PlayerCard(
                     .background(ZColors.Panel),
             ) {
                 AndroidView(factory = { player.attach() }, modifier = Modifier.fillMaxSize())
-                AnimatedVisibility(visible = state is Load.Loading, exit = fadeOut(tween(300))) {
+                OverlayVisibility(visible = state is Load.Loading, exit = fadeOut(tween(300))) {
                     Box(Modifier.fillMaxSize().shimmer())
                 }
             }

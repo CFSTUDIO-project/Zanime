@@ -1,7 +1,14 @@
 package app.zanime.ui.components
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandIn
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.zanime.R
 import app.zanime.ui.theme.ZColors
+import androidx.compose.animation.AnimatedVisibility as PlainAnimatedVisibility
 
 @Composable
 fun TopBar(
@@ -106,4 +114,20 @@ fun ZTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier
             drawPath(path, ZColors.Violet)
         }
     }
+}
+
+/**
+ * AnimatedVisibility for a Box that sits inside a Column or Row. Called right there, Kotlin picks
+ * the Column or Row version and reports a scope violation. Here no such receiver is in reach, so
+ * the plain version is the only one that fits.
+ */
+@Composable
+fun OverlayVisibility(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    enter: EnterTransition = fadeIn() + expandIn(),
+    exit: ExitTransition = shrinkOut() + fadeOut(),
+    content: @Composable AnimatedVisibilityScope.() -> Unit,
+) {
+    PlainAnimatedVisibility(visible = visible, modifier = modifier, enter = enter, exit = exit, content = content)
 }
